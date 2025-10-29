@@ -1,0 +1,124 @@
+import java.util.*;
+import java.util.stream.*;
+
+public class LambdaStreamExamples {
+    // Employee class
+    static class Employee {
+        String name;
+        int age;
+        double salary;
+
+        Employee(String name, int age, double salary) {
+            this.name = name; this.age = age; this.salary = salary;
+        }
+
+        @Override
+        public String toString() {
+            return name + " | Age: " + age + " | Salary: " + salary;
+        }
+    }
+
+    // Student class
+    static class Student {
+        String name;
+        double percentage;
+
+        Student(String name, double percentage) {
+            this.name = name; this.percentage = percentage;
+        }
+
+        @Override
+        public String toString() {
+            return name + " : " + percentage + "%";
+        }
+    }
+
+    // Product class
+    static class Product {
+        String category;
+        String name;
+        double price;
+
+        Product(String category, String name, double price) {
+            this.category = category; this.name = name; this.price = price;
+        }
+
+        @Override
+        public String toString() {
+            return name + " (" + category + ") - $" + price;
+        }
+    }
+
+    public static void main(String[] args) {
+        // Part a: Employee sorting
+        List<Employee> employees = Arrays.asList(
+            new Employee("Alice", 30, 85000),
+            new Employee("Bob", 25, 90000),
+            new Employee("Charlie", 35, 90000),
+            new Employee("Diana", 28, 70000)
+        );
+
+        System.out.println("=== Employees sorted by name ===");
+        employees.stream()
+                 .sorted(Comparator.comparing(e -> e.name))
+                 .forEach(System.out::println);
+
+        System.out.println("\n=== Employees sorted by age ===");
+        employees.stream()
+                 .sorted(Comparator.comparingInt(e -> e.age))
+                 .forEach(System.out::println);
+
+        System.out.println("\n=== Employees sorted by salary (desc) ===");
+        employees.stream()
+                 .sorted(Comparator.comparingDouble((Employee e) -> e.salary).reversed())
+                 .forEach(System.out::println);
+
+        // Part b: Students filtering and sorting
+        List<Student> students = Arrays.asList(
+            new Student("Emily", 82),
+            new Student("Frank", 67),
+            new Student("Grace", 90),
+            new Student("Henry", 74),
+            new Student("Isabel", 78)
+        );
+
+        System.out.println("\n=== Students scoring above 75%, sorted by marks ===");
+        students.stream()
+                .filter(s -> s.percentage > 75)
+                .sorted(Comparator.comparingDouble(s -> s.percentage))
+                .map(s -> s.name)
+                .forEach(System.out::println);
+
+        // Part c: Product stream operations
+        List<Product> products = Arrays.asList(
+            new Product("Electronics", "Laptop", 1200),
+            new Product("Electronics", "Camera", 700),
+            new Product("Furniture", "Chair", 150),
+            new Product("Furniture", "Table", 350),
+            new Product("Clothing", "Shirt", 40),
+            new Product("Clothing", "Jeans", 60),
+            new Product("Electronics", "Smartphone", 1000)
+        );
+
+        System.out.println("\n=== Products grouped by category ===");
+        Map<String, List<Product>> groupedByCategory = products.stream()
+            .collect(Collectors.groupingBy(p -> p.category));
+        groupedByCategory.forEach((category, prods) -> {
+            System.out.println(category + ": " + prods);
+        });
+
+        System.out.println("\n=== Most expensive product ===");
+        products.stream()
+            .max(Comparator.comparingDouble(p -> p.price))
+            .ifPresent(System.out::println);
+
+        System.out.println("\n=== Average price by category ===");
+        Map<String, Double> avgPriceByCategory = products.stream()
+            .collect(Collectors.groupingBy(
+                p -> p.category,
+                Collectors.averagingDouble(p -> p.price)
+            ));
+        avgPriceByCategory.forEach(
+            (category, avgPrice) -> System.out.printf("%s: $%.2f%n", category, avgPrice));
+    }
+}
